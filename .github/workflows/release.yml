@@ -14,14 +14,17 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.os }}
+
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
             artifact: windows
-          - os: ubuntu-22.04
+
+          - os: ubuntu-24.04
             artifact: linux
+
           - os: macos-14
             artifact: macos
 
@@ -65,6 +68,18 @@ jobs:
             libudev-dev \
             libfuse2
 
+      - name: Check Linux native toolchain
+        if: runner.os == 'Linux'
+        run: |
+          echo "===== GLIBC ====="
+          ldd --version
+
+          echo "===== GCC ====="
+          g++ --version
+
+          echo "===== LINKER ====="
+          ld --version
+
       - name: Install NSIS
         if: runner.os == 'Windows'
         run: choco install nsis -y
@@ -72,10 +87,36 @@ jobs:
       - name: Install Cargo Packager
         run: cargo install cargo-packager --version 0.11.8 --locked
 
+      # Linux: build separately to capture ONNX Runtime linker diagnostics.
+      - name: Debug ONNX Runtime linking
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo clean
+          cargo build --release -vv 2>&1 | tee linux-build.log
+
+      # Windows and macOS: normal packaging.
       - name: Build and package application
+        if: runner.os != 'Linux'
         run: cargo packager --release
 
+      # Linux: package after successful diagnostic build.
+      - name: Package Linux application
+        if: runner.os == 'Linux'
+        run: cargo packager --release
+
+      - name: Upload Linux build log
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-build-log
+          path: linux-build.log
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload build artifacts
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
