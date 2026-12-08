@@ -25,7 +25,7 @@ jobs:
           - os: ubuntu-24.04
             artifact: linux
 
-          - os: macos-14
+          - os: macos-latest
             artifact: macos
 
     runs-on: ${{ matrix.os }}
@@ -80,6 +80,12 @@ jobs:
           echo "===== LINKER ====="
           ld --version
 
+      - name: Show macOS architecture
+        if: runner.os == 'macOS'
+        run: |
+          uname -a
+          rustc -vV
+
       - name: Install NSIS
         if: runner.os == 'Windows'
         run: choco install nsis -y
@@ -87,7 +93,6 @@ jobs:
       - name: Install Cargo Packager
         run: cargo install cargo-packager --version 0.11.8 --locked
 
-      # Linux: build separately to capture ONNX Runtime linker diagnostics.
       - name: Debug ONNX Runtime linking
         if: runner.os == 'Linux'
         shell: bash
@@ -96,12 +101,10 @@ jobs:
           cargo clean
           cargo build --release -vv 2>&1 | tee linux-build.log
 
-      # Windows and macOS: normal packaging.
       - name: Build and package application
         if: runner.os != 'Linux'
         run: cargo packager --release
 
-      # Linux: package after successful diagnostic build.
       - name: Package Linux application
         if: runner.os == 'Linux'
         run: cargo packager --release
