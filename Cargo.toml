@@ -1,6 +1,6 @@
 [package]
 name = "image-upscaler"
-version = "0.1.10"
+version = "0.1.11"
 edition = "2024"
 
 [dependencies]
@@ -19,7 +19,7 @@ cargo-packager-resource-resolver = {
 
 [package.metadata.packager]
 product-name = "Image Upscaler"
-version = "0.1.10"
+version = "0.1.11"
 identifier = "com.imageupscaler.app"
 
 publisher = "Madhurya Pasan"
@@ -36,7 +36,7 @@ before-packaging-command = "cargo build --release"
 # Use the default formats supported by each operating system.
 formats = ["default"]
 
-icons = ["icons/512x512.png"]
+icons = ["icons/512x512.png", "icons/icon.ico"]
 
 resources = [
     { src = "models/onnx", target = "models/onnx" },
@@ -46,3 +46,6 @@ resources = [
 [[package.metadata.packager.binaries]]
 path = "image-upscaler"
 main = true
+
+[package.metadata.packager.nsis]
+installer-icon = "icons/icon.ico"
