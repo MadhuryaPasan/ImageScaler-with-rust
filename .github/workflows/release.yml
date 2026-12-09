@@ -1,11 +1,9 @@
-
 name: Build and Release
 
 on:
   push:
     tags:
       - "v*"
-
   workflow_dispatch:
 
 permissions:
@@ -13,7 +11,8 @@ permissions:
 
 jobs:
   build:
-    name: Build ${{ matrix.os }}
+    name: Build ${{ matrix.artifact }}
+    runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
@@ -21,14 +20,10 @@ jobs:
         include:
           - os: windows-latest
             artifact: windows
-
-          - os: ubuntu-24.04
+          - os: ubuntu-22.04
             artifact: linux
-
-          # - os: macos-latest
-          #   artifact: macos
-
-    runs-on: ${{ matrix.os }}
+          - os: macos-latest
+            artifact: macos
 
     steps:
       - name: Checkout repository
@@ -40,14 +35,18 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
 
+      # ---------------- Linux ----------------
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             build-essential \
+            clang \
+            cmake \
             pkg-config \
             libssl-dev \
+            libzstd-dev \
             libx11-dev \
             libx11-xcb-dev \
             libxcb1-dev \
@@ -68,45 +67,50 @@ jobs:
             libudev-dev \
             libfuse2
 
-      - name: Check Linux native toolchain
+      - name: Pre-seed AppRun with correct permissions
         if: runner.os == 'Linux'
         run: |
-          echo "===== GLIBC ====="
-          ldd --version
+          # cargo-packager writes AppRun with a mode appimagetool rejects.
+          # Put a 0755 copy in its cache so it uses that one.
+          mkdir -p ~/.cache/.cargo-packager/AppImage
+          curl -fsSL -o ~/.cache/.cargo-packager/AppImage/AppRun-x86_64 \
+            https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-x86_64
+          chmod 755 ~/.cache/.cargo-packager/AppImage/AppRun-x86_64
 
-          echo "===== GCC ====="
-          g++ --version
-
-          echo "===== LINKER ====="
-          ld --version
-
+      # ---------------- Windows ----------------
       - name: Install NSIS
         if: runner.os == 'Windows'
         run: choco install nsis -y
 
+      # ---------------- macOS ----------------
+      - name: Ensure Metal toolchain (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          if xcrun --find metal >/dev/null 2>&1; then
+            echo "Metal compiler present: $(xcrun --find metal)"
+          else
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun metal --version
+          brew list cmake >/dev/null 2>&1 || brew install cmake
+
+      # ---------------- Common ----------------
       - name: Install Cargo Packager
         run: cargo install cargo-packager --version 0.11.8 --locked
 
-      - name: Debug ONNX Runtime linking
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -o pipefail
-          cargo clean
-          cargo build --release -vv 2>&1 | tee linux-build.log
-
-      - name: Fix AppImage launcher permissions
-        if: runner.os == 'Linux'
-        run: |
-          chmod 755 /home/runner/.cache/.cargo-packager/AppImage/AppRun-x86_64
-
-      - name: Build and package application
+      - name: Package (Windows / macOS)
         if: runner.os != 'Linux'
         run: cargo packager --release
 
-      - name: Package Linux application
+      - name: Package (Linux)
         if: runner.os == 'Linux'
-        run: cargo packager --release
+        shell: bash
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          NO_STRIP: "true"
+        run: |
+          set -o pipefail
+          cargo packager --release 2>&1 | tee linux-build.log
 
       - name: Upload Linux build log
         if: always() && runner.os == 'Linux'
@@ -129,6 +133,7 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: build
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
 
     steps:
