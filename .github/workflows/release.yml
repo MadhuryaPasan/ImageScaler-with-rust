@@ -80,12 +80,6 @@ jobs:
           echo "===== LINKER ====="
           ld --version
 
-      - name: Show macOS architecture
-        if: runner.os == 'macOS'
-        run: |
-          uname -a
-          rustc -vV
-
       - name: Install NSIS
         if: runner.os == 'Windows'
         run: choco install nsis -y
@@ -100,6 +94,11 @@ jobs:
           set -o pipefail
           cargo clean
           cargo build --release -vv 2>&1 | tee linux-build.log
+
+      - name: Fix AppImage launcher permissions
+        if: runner.os == 'Linux'
+        run: |
+          chmod 755 /home/runner/.cache/.cargo-packager/AppImage/AppRun-x86_64
 
       - name: Build and package application
         if: runner.os != 'Linux'
