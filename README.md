@@ -18,8 +18,8 @@ Image Upscaler supports 2×, 4×, and 8× image upscaling. The model is trained 
 - **Cross-Platform Packaging:** Designed for Windows, Linux, and macOS.
 
 ## Screenshots
-![Application Screenshot]\(screenshots/screenshot1.png)
-![Application Screenshot]\(screenshots/screenshot2.png)
+![Application Screenshot](screenshots/screenshot1.png)
+![Application Screenshot](screenshots/screenshot2.png)
 
 Test images used for the screenshots:
 
