@@ -1,6 +1,6 @@
 [package]
 name = "image-upscaler"
-version = "0.1.8"
+version = "0.1.9"
 edition = "2024"
 
 [dependencies]
@@ -19,8 +19,14 @@ cargo-packager-resource-resolver = {
 
 [package.metadata.packager]
 product-name = "Image Upscaler"
-version = "0.1.8"
+version = "0.1.9"
 identifier = "com.imageupscaler.app"
+
+publisher = "Madhurya Pasan"
+authors = ["Madhurya Pasan"]
+copyright = "Copyright © 2026 Madhurya Pasan"
+
+license-file = "LICENSE"
 
 out-dir = "./dist"
 binaries-dir = "./target/release"
@@ -33,7 +39,8 @@ formats = ["default"]
 icons = ["icons/512x512.png"]
 
 resources = [
-    { src = "models/onnx", target = "models/onnx" }
+    { src = "models/onnx", target = "models/onnx" },
+    { src = "LICENSE", target = "LICENSE" }
 ]
 
 [[package.metadata.packager.binaries]]
