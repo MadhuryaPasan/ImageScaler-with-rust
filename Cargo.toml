@@ -1,6 +1,6 @@
 [package]
 name = "image-upscaler"
-version = "0.1.5"
+version = "0.1.6"
 edition = "2024"
 
 [dependencies]
@@ -19,7 +19,7 @@ cargo-packager-resource-resolver = {
 
 [package.metadata.packager]
 product-name = "Image Upscaler"
-version = "0.1.5"
+version = "0.1.6"
 identifier = "com.imageupscaler.app"
 
 out-dir = "./dist"
