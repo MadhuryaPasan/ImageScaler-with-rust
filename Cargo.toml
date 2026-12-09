@@ -30,6 +30,8 @@ before-packaging-command = "cargo build --release"
 # Use the default formats supported by each operating system.
 formats = ["default"]
 
+icons = ["icons/512x512.png"]
+
 resources = [
     { src = "models/onnx", target = "models/onnx" }
 ]
