@@ -1,6 +1,6 @@
 [package]
 name = "image-upscaler"
-version = "0.1.11"
+version = "0.1.12"
 edition = "2024"
 
 [dependencies]
@@ -12,6 +12,9 @@ ort = "=2.0.0-rc.15"
 
 async-channel = "2"
 
+[build-dependencies]
+winres = "0.1"
+
 cargo-packager-resource-resolver = {
     version = "0.1.2",
     features = ["auto-detect-format"]
@@ -19,7 +22,7 @@ cargo-packager-resource-resolver = {
 
 [package.metadata.packager]
 product-name = "Image Upscaler"
-version = "0.1.11"
+version = "0.1.12"
 identifier = "com.imageupscaler.app"
 
 publisher = "Madhurya Pasan"

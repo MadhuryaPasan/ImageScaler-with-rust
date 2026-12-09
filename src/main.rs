@@ -35,22 +35,22 @@ impl UpscaleScale {
     }
 }
 
-#[derive(Clone, Copy, PartialEq)]
-enum ProcessingDevice {
-    Auto,
-    Cpu,
-    Cuda,
-}
+// #[derive(Clone, Copy, PartialEq)]
+// enum ProcessingDevice {
+//     Auto,
+//     Cpu,
+//     Cuda,
+// }
 
-impl ProcessingDevice {
-    fn label(self) -> &'static str {
-        match self {
-            Self::Auto => "Auto",
-            Self::Cpu => "CPU",
-            Self::Cuda => "CUDA",
-        }
-    }
-}
+// impl ProcessingDevice {
+//     fn label(self) -> &'static str {
+//         match self {
+//             Self::Auto => "Auto",
+//             Self::Cpu => "CPU",
+//             Self::Cuda => "CUDA",
+//         }
+//     }
+// }
 
 #[derive(Clone)]
 struct ComparisonDrag;
@@ -60,7 +60,7 @@ struct PanDrag;
 
 struct ImageUpscaler {
     scale: UpscaleScale,
-    device: ProcessingDevice,
+    // device: ProcessingDevice,
     tile_size: Entity<InputState>,
     selected_image: Option<PathBuf>,
     image_dimensions: Option<(u32, u32)>,
@@ -81,10 +81,10 @@ impl ImageUpscaler {
         cx.notify(); // tells gpui to re render the view
     }
 
-    fn set_device(&mut self, device: ProcessingDevice, cx: &mut Context<Self>) {
-        self.device = device;
-        cx.notify();
-    }
+    // fn set_device(&mut self, device: ProcessingDevice, cx: &mut Context<Self>) {
+    //     self.device = device;
+    //     cx.notify();
+    // }
 
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let tile_size = cx.new(|cx| {
@@ -98,7 +98,7 @@ impl ImageUpscaler {
 
         Self {
             scale: UpscaleScale::Two,
-            device: ProcessingDevice::Auto,
+            // device: ProcessingDevice::Auto,
             tile_size,
             selected_image: None,
             image_dimensions: None,
